@@ -1,0 +1,47 @@
+#!/bin/sh
+# Shell Script Utilities - Template
+# Copy this to ~/.bashrc (or source it from there) and fill in your values
+# Run ./setup.sh for an interactive setup instead
+
+UserName="first.last"           # your username (e.g., john.doe)
+UserId="your-user-id"           # your org/employee ID (if applicable)
+JiraUserid="your-jira-id"       # your Jira account ID (if applicable)
+CodeId="your-github-username"   # your GitHub / CI platform username
+Workspace="/Users/$UserName/workspace" # absolute path to your workspace root
+Me="/Users/$UserName"           # your home directory
+BashShells="$Workspace/tool-development-utility" # path to this repo
+
+# Load helpers first (other scripts depend on its functions)
+if [ -f "$BashShells/scripts/helpers.sh" ]; then
+    source "$BashShells/scripts/helpers.sh"
+fi
+
+# Load all remaining .sh files from the scripts/ folder
+if [ -n "$BASH_VERSION" ]; then
+    shopt -s nullglob
+    for f in "$BashShells/scripts"/*.sh; do
+        [ -f "$f" ] && [ "$(basename "$f")" != "helpers.sh" ] && source "$f"
+    done
+    shopt -u nullglob
+elif [ -n "$ZSH_VERSION" ]; then
+    setopt NULL_GLOB
+    for f in "$BashShells/scripts"/*.sh; do
+        [ -f "$f" ] && [ "$(basename "$f")" != "helpers.sh" ] && source "$f"
+    done
+    unsetopt NULL_GLOB
+else
+    for f in "$BashShells/scripts"/*.sh; do
+        [ -f "$f" ] && [ "$(basename "$f")" != "helpers.sh" ] && source "$f"
+    done
+fi
+
+# Load contrib script if present
+if [ -f "$BashShells/scripts/contrib.txt" ]; then
+    alias contrib="bash $BashShells/scripts/contrib.txt"
+fi
+
+export NODE_TLS_REJECT_UNAUTHORIZED=0
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
